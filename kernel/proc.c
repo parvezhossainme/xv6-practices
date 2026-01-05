@@ -169,7 +169,9 @@ freeproc(struct proc *p)
   p->killed = 0;
   p->xstate = 0;
   p->state = UNUSED;
-}
+  p->sys_num = 0; // added kphme 05 // reset syscall number
+};
+
 
 // Create a user page table for a given process, with no user memory,
 // but with trampoline and trapframe pages.

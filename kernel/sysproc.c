@@ -107,3 +107,16 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+// helper function to trace system calls
+uint64 
+sys_trace(void) // added kphme 07
+{
+  int sys_num;
+  argint(0, &sys_num);
+  if(sys_num < 1 || sys_num > 22) {
+    return -1;
+  }
+  myproc()->sys_num = sys_num; // store syscall number in proc structure
+  return 0;
+}
