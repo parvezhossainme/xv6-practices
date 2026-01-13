@@ -1,3 +1,5 @@
+#define NSYSCALLS 23
+
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -91,6 +93,11 @@ struct proc {
   int killed;                  // If non-zero, have been killed
   int xstate;                  // Exit status to be returned to parent's wait
   int pid;                     // Process ID
+  
+  int tracked;
+  uint64 arrival_time;
+  uint64 completion_time;
+  int syscall_count[NSYSCALLS];
 
   // wait_lock must be held when using this:
   struct proc *parent;         // Parent process

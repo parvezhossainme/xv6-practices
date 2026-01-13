@@ -169,6 +169,15 @@ freeproc(struct proc *p)
   p->killed = 0;
   p->xstate = 0;
   p->state = UNUSED;
+
+  p->tracked = 0;
+  p->arrival_time = 0;
+  p->completion_time = 0;
+
+  for(int i = 0; i < NSYSCALLS; i++){
+    p->syscall_count[i] = 0;
+  }
+
 }
 
 // Create a user page table for a given process, with no user memory,
@@ -268,6 +277,8 @@ kfork(void)
     return -1;
   }
 
+  np->arrival_time = ticks;
+
   // Copy user memory from parent to child.
   if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
     freeproc(np);
@@ -327,6 +338,14 @@ void
 kexit(int status)
 {
   struct proc *p = myproc();
+  
+  p->completion_time = ticks;
+
+  if(p->tracked){
+    printf("PID:%d,Process Turnaround time:%ld\n",
+    p->pid,
+    p->completion_time - p->arrival_time);
+  }
 
   if(p == initproc)
     panic("init exiting");

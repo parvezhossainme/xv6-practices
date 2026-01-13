@@ -107,3 +107,11 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_track(void)
+{
+  struct proc *p = myproc();
+  p->tracked = 1;
+  return 0;
+}

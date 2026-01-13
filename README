@@ -1,7 +1,82 @@
-# Solved by @parvezhossainme
+ASSIGNMENT MODIFICATIONS
 
-### Qn-01 trace solved question
-branch : https://github.com/parvezhossainme/xv6-practices/tree/trace-process
+This xv6 implementation includes the following modifications for the
+operating systems assignment:
+
+MODIFIED FILES (M):
+1. Makefile - Added build rules for track program
+2. kernel/proc.c - Initialize tracked field
+3. kernel/proc.h - Added tracked field to struct proc
+4. kernel/syscall.c - Added track syscall handler and tracking logic
+5. kernel/syscall.h - Added SYS_track definition
+6. kernel/sysproc.c - Implemented sys_track() function
+7. user/user.h - Added track() function declaration
+8. user/usys.pl - Added track syscall entry
+
+UNTRACKED FILES (U):
+1. track.c - Track wrapper program (duplicate, use user/track.c)
+2. user/track.c - Track user program implementation
+
+DETAILED STEPS:
+
+1. SYSTEM CALL TRACKING (track system call)
+   
+   Step 1: Added new system call number (M)
+   - File: kernel/syscall.h
+   - Added: #define SYS_track 22
+   
+   Step 2: Declared track system call handler (M)
+   - File: kernel/syscall.c
+   - Added: extern uint64 sys_track(void);
+   - Added: [SYS_track] sys_track, to syscalls array
+   - Added: [SYS_track] "track", to syscall names array
+   
+   Step 3: Implemented sys_track() function (M)
+   - File: kernel/sysproc.c
+   - Implementation: Sets p->tracked = 1 for current process
+   
+   Step 4: Modified process structure (M)
+   - File: kernel/proc.h
+   - Added: int tracked; field to struct proc
+   
+   Step 5: Initialize tracked field (M)
+   - File: kernel/proc.c (allocproc function)
+   - Added: p->tracked = 0;
+   
+   Step 6: Print syscall information for tracked processes (M)
+   - File: kernel/syscall.c (syscall function)
+   - Added: Check if(p->tracked) then print syscall name and return value
+   
+   Step 7: Added user space wrapper (M)
+   - File: user/usys.pl
+   - Added: entry("track");
+   
+   Step 8: Added user space declaration (M)
+   - File: user/user.h
+   - Added: int track(void);
+   
+   Step 9: Created track user program (U)
+   - File: user/track.c
+   - Calls track() then executes specified command
+   - Usage: track command [args...]
+   
+   Step 10: Updated Makefile (M)
+   - File: Makefile
+   - Added track to UPROGS
+
+TESTING THE MODIFICATIONS
+
+To test the track system call:
+  $ track echo hello
+  (prints system calls made by echo command)
+
+TROUBLESHOOTING
+
+If you encounter "No rule to make target" errors with header files:
+  $ make clean
+  $ make qemu
+This removes stale dependency files (.d files) that may contain
+outdated paths to compiler headers.
 
 
 xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
@@ -52,3 +127,4 @@ You will need a RISC-V "newlib" tool chain from
 https://github.com/riscv/riscv-gnu-toolchain, and qemu compiled for
 riscv64-softmmu.  Once they are installed, and in your shell
 search path, you can run "make qemu".
+
